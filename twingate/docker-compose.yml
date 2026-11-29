@@ -1,0 +1,36 @@
+name: twingate
+
+services:
+  wandering-hawk:
+    image: twingate/connector:1
+    container_name: twingate-wandering-hawk
+    restart: unless-stopped
+    environment:
+      TWINGATE_NETWORK: ${HAWK_NETWORK:?Set HAWK_NETWORK in .env}
+      TWINGATE_ACCESS_TOKEN: ${HAWK_ACCESS_TOKEN:?Set HAWK_ACCESS_TOKEN in .env}
+      TWINGATE_REFRESH_TOKEN: ${HAWK_REFRESH_TOKEN:?Set HAWK_REFRESH_TOKEN in .env}
+      TWINGATE_LABEL_HOSTNAME: ${HAWK_LABEL_HOSTNAME:?Set HAWK_LABEL_HOSTNAME in .env}
+      TWINGATE_LABEL_DEPLOYED_BY: ${HAWK_LABEL_DEPLOYED_BY:?Set HAWK_LABEL_DEPLOYED_BY in .env}
+    networks:
+      outbound:
+        gw_priority: 1
+      direct-ip-macvlan:
+        ipv4_address: ${HAWK_MACVLAN_IP:?Set HAWK_MACVLAN_IP in .env}
+
+  practical-crocodile:
+    image: twingate/connector:1
+    container_name: twingate-practical-crocodile
+    restart: unless-stopped
+    network_mode: bridge
+    environment:
+      TWINGATE_NETWORK: ${CROCODILE_NETWORK:?Set CROCODILE_NETWORK in .env}
+      TWINGATE_ACCESS_TOKEN: ${CROCODILE_ACCESS_TOKEN:?Set CROCODILE_ACCESS_TOKEN in .env}
+      TWINGATE_REFRESH_TOKEN: ${CROCODILE_REFRESH_TOKEN:?Set CROCODILE_REFRESH_TOKEN in .env}
+      TWINGATE_LABEL_HOSTNAME: ${CROCODILE_LABEL_HOSTNAME:?Set CROCODILE_LABEL_HOSTNAME in .env}
+      TWINGATE_LABEL_DEPLOYED_BY: ${CROCODILE_LABEL_DEPLOYED_BY:?Set CROCODILE_LABEL_DEPLOYED_BY in .env}
+
+networks:
+  outbound:
+    driver: bridge
+  direct-ip-macvlan:
+    external: true
