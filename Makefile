@@ -36,10 +36,18 @@ ps:
 
 check:
 	@for d in $(s); do \
-		(cd $$d && docker compose config -q) && echo "OK $$d" || exit 1; \
+		if [ -f "$$d/.env.example" ] && [ ! -f "$$d/.env" ]; then \
+			echo "Missing $$d/.env; copy $$d/.env.example and configure it" >&2; exit 1; \
+		fi; \
+		(cd "$$d" && docker compose config -q) && echo "OK $$d" || exit 1; \
 	done
-	@grep -hE "^[A-Z_]+_IP=" */.env | cut -d= -f2 | sort | uniq -d | \
-		grep . && echo "DUPLICATE IP above!" && exit 1 || echo "OK NO DUPLICATE IPs";
+	@duplicates=$$(for file in */.env; do \
+		[ -f "$$file" ] || continue; \
+		awk -F= '/^[A-Z_]+_IP=.+/ {print $$2}' "$$file"; \
+	done | sort | uniq -d); \
+	if [ -n "$$duplicates" ]; then \
+		printf '%s\nDUPLICATE IP above!\n' "$$duplicates"; exit 1; \
+	fi; echo "OK NO DUPLICATE IPs"
 
 logs:
 	@cd $(s) && docker compose logs -f --tail=50
