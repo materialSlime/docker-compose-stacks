@@ -10,8 +10,8 @@ services:
       - PUID=1000
       - PGID=1000
     ports:
-      - "192.168.1.200:53:53/tcp"
-      - "192.168.1.200:53:53/udp"
+      - "${BIND_LISTEN_IP:-192.168.1.200}:53:53/tcp"
+      - "${BIND_LISTEN_IP:-192.168.1.200}:53:53/udp"
     volumes:
       - ${PATH_TO_SERVICE_VOLUMES}/bind-dns/config:/etc/bind:z
       - ${PATH_TO_SERVICE_VOLUMES}/bind-dns/records:/var/lib/bind:z

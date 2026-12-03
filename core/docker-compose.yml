@@ -45,7 +45,7 @@ services:
       direct-ip-macvlan:
         ipv4_address: ${HASS_IP}
     dns:
-      - 192.168.1.1 # router forwards .lan to BIND; macvlan can't reach the host directly
+      - ${HOMEASSISTANT_DNS:-192.168.1.1} # DNS must be reachable from macvlan
     restart: unless-stopped
 
   jellyfin-media-server:
