@@ -1,0 +1,67 @@
+groups:
+  - name: homelab-network
+    interval: 30s
+    rules:
+      - alert: HomelabCriticalProbeDown
+        expr: probe_success{job=~"blackbox-.*",critical="true"} == 0
+        for: 3m
+        labels:
+          severity: critical
+        annotations:
+          summary: '{{ $labels.target_name }} has failed its probe for 3 minutes'
+          description: 'Probe target: {{ $labels.instance }}. Check the Grafana overview for recent history.'
+      - alert: HomelabProbeExporterDown
+        expr: up{job="blackbox-exporter"} == 0
+        for: 3m
+        labels:
+          severity: warning
+        annotations:
+          summary: 'Blackbox Exporter is unreachable; probe state is unknown'
+  - name: vigi-health
+    interval: 30s
+    rules:
+      - alert: VigiCameraOffline
+        expr: '(vigi_camera_online == 0) and on(nvr) (time() - label_replace(node_textfile_mtime_seconds{file=~".*/vigi-health-.*[.]prom"}, "nvr", "$1", "file", ".*/vigi-health-(.*)[.]prom") < 180)'
+        for: 3m
+        labels: {severity: warning}
+        annotations: {summary: "VIGI camera {{ $labels.nvr }} / {{ $labels.camera }} is offline"}
+      - alert: VigiDiskAbnormal
+        expr: '(vigi_disk_healthy == 0) and on(nvr) (time() - label_replace(node_textfile_mtime_seconds{file=~".*/vigi-health-.*[.]prom"}, "nvr", "$1", "file", ".*/vigi-health-(.*)[.]prom") < 180)'
+        for: 3m
+        labels: {severity: warning}
+        annotations: {summary: "VIGI {{ $labels.nvr }} disk {{ $labels.disk }} is abnormal"}
+      - alert: VigiStreamFailed
+        expr: '(vigi_rtsp_frame_success == 0) and on(nvr) (time() - label_replace(node_textfile_mtime_seconds{file=~".*/vigi-stream-.*[.]prom"}, "nvr", "$1", "file", ".*/vigi-stream-(.*)[.]prom") < 1800)'
+        for: 30m
+        labels: {severity: warning}
+        annotations: {summary: "VIGI stream {{ $labels.nvr }} / {{ $labels.camera }} has failed repeatedly"}
+  - name: homarr-status
+    interval: 15s
+    rules:
+      - record: homelab:availability_check
+        expr: |
+          max by (target_name) (
+            (probe_success and (time() - timestamp(probe_success) < 90))
+            and on (job, instance) (up == 1)
+          )
+          or
+          max by (target_name) (
+            label_replace(
+              up{job=~"node|disk-report|cadvisor|blackbox-exporter"}
+              and (time() - timestamp(up) < 150),
+              "target_name", "$1", "job", "(.+)"
+            )
+          )
+      # 1 passed, 2 running without an application check, 0 failed, -1 unknown.
+      - record: homelab:service_state
+        expr: |
+          (
+            (homelab_service_runtime <= 0)
+            or homelab_service_runtime{source!="prometheus"}
+            or (
+              (homelab_service_runtime > bool 0)
+              * on (target_name) group_left homelab:availability_check
+            )
+            or (0 * homelab_service_runtime - 1)
+          )
+          and on () (time() - homelab_status_timestamp_seconds < 150)
