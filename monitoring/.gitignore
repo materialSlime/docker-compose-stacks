@@ -5,7 +5,9 @@ textfile/vigi-targets.json
 
 /scripts/
 /systemd-user/
-/textfile/
+/textfile
 
 /direct-cameras.json
 /service-probes.json
+
+/textfile.before-node-exporter-move/

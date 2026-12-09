@@ -17,23 +17,23 @@ scrape_configs:
     action: keep
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/cadvisor.json
+    - /etc/prometheus/discovery/service-targets/cadvisor.json
     refresh_interval: 30s
 - job_name: disk-report
   scrape_interval: 60s
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/disk-report.json
+    - /etc/prometheus/discovery/service-targets/disk-report.json
     refresh_interval: 30s
 - job_name: node
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/node.json
+    - /etc/prometheus/discovery/service-targets/node.json
     refresh_interval: 30s
 - job_name: blackbox-exporter
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/blackbox-exporter.json
+    - /etc/prometheus/discovery/service-targets/blackbox-exporter.json
     refresh_interval: 30s
 - job_name: blackbox-icmp
   metrics_path: /probe
@@ -54,7 +54,7 @@ scrape_configs:
       critical: 'false'
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/vigi-targets.json
+    - /etc/prometheus/discovery/vigi-targets.json
     refresh_interval: 30s
   relabel_configs:
   - source_labels:
@@ -88,7 +88,7 @@ scrape_configs:
     replacement: blackbox-exporter:9115
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/blackbox-http.json
+    - /etc/prometheus/discovery/service-targets/blackbox-http.json
     refresh_interval: 30s
 - job_name: blackbox-dns
   metrics_path: /probe
@@ -113,7 +113,7 @@ scrape_configs:
     replacement: blackbox-exporter:9115
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/blackbox-dns.json
+    - /etc/prometheus/discovery/service-targets/blackbox-dns.json
     refresh_interval: 30s
 - job_name: blackbox-status-http
   metrics_path: /probe
@@ -132,5 +132,5 @@ scrape_configs:
     replacement: blackbox-exporter:9115
   file_sd_configs:
   - files:
-    - /etc/prometheus/vigi/service-targets/blackbox-status-http.json
+    - /etc/prometheus/discovery/service-targets/blackbox-status-http.json
     refresh_interval: 30s

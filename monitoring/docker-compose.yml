@@ -4,9 +4,9 @@ services:
     container_name: prometheus
     restart: unless-stopped
     volumes:
-      - ./prometheus.yml:/etc/prometheus/prometheus.yml:ro,z
-      - ./network.rules.yml:/etc/prometheus/network.rules.yml:ro,z
-      - ./textfile:/etc/prometheus/vigi:ro,z
+      - ${PROMETHEUS_CONFIG_DIR:-/mnt/vault/services/prometheus/config}/prometheus.yml:/etc/prometheus/prometheus.yml:ro,z
+      - ${PROMETHEUS_CONFIG_DIR:-/mnt/vault/services/prometheus/config}/network.rules.yml:/etc/prometheus/network.rules.yml:ro,z
+      - ${NODE_EXPORTER_TEXTFILE_DIR:-/mnt/vault/services/node-exporter/textfile}:/etc/prometheus/discovery:ro,z
       - type: bind
         source: ${PROMETHEUS_DATA_DIR:-/mnt/vault/services/prometheus}
         target: /prometheus
@@ -101,7 +101,7 @@ services:
       - label:disable
     volumes:
       - /:/host:ro,rslave
-      - ./textfile:/textfile:ro,z
+      - ${NODE_EXPORTER_TEXTFILE_DIR:-/mnt/vault/services/node-exporter/textfile}:/textfile:ro,z
     command:
       - "--path.rootfs=/host"
       - "--web.listen-address=:9100"
