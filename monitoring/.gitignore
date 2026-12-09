@@ -1,0 +1,8 @@
+# Runtime metrics, replaced atomically by the collectors.
+textfile/*.prom
+textfile/.*-*
+textfile/vigi-targets.json
+
+/scripts/
+/systemd-user/
+/textfile/
