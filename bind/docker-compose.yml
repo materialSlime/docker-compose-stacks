@@ -9,6 +9,9 @@ services:
       - TZ=${TZ}
       - PUID=1000
       - PGID=1000
+    networks:
+      default:
+        ipv4_address: ${BIND_DNS_IP:-172.19.0.2}
     ports:
       - "${BIND_LISTEN_IP:-192.168.1.200}:53:53/tcp"
       - "${BIND_LISTEN_IP:-192.168.1.200}:53:53/udp"
@@ -16,3 +19,10 @@ services:
       - ${PATH_TO_SERVICE_VOLUMES}/bind-dns/config:/etc/bind:z
       - ${PATH_TO_SERVICE_VOLUMES}/bind-dns/records:/var/lib/bind:z
       - ${PATH_TO_SERVICE_VOLUMES}/bind-dns/cache:/var/cache/bind:z
+
+networks:
+  default:
+    name: bind_default
+    ipam:
+      config:
+        - subnet: ${BIND_NETWORK_SUBNET:-172.19.0.0/16}

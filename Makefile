@@ -1,6 +1,9 @@
 STACKS := traefik bind core immich-app arr monitoring portainer
 s ?= $(STACKS)
 
+-include network/.env
+export MACVLAN_PARENT MACVLAN_SUBNET MACVLAN_GATEWAY MACVLAN_IP_RANGE BIND_NETWORK_SUBNET
+
 .PHONY: help network up down pull ps logs check
 
 help:
@@ -10,6 +13,7 @@ help:
 network:
 	@docker network inspect traefik > /dev/null 2>&1 || ./network/create-traefik.sh
 	@docker network inspect direct-ip-macvlan > /dev/null 2>&1 || ./network/create-macvlan.sh
+	@docker network inspect bind_default > /dev/null 2>&1 || docker network create --driver bridge --subnet "$${BIND_NETWORK_SUBNET:-172.19.0.0/16}" --label com.docker.compose.project=bind --label com.docker.compose.network=default bind_default
 	# @docker network connect --ip 192.168.1.241 direct-ip-macvlan twingate-practical-crocodile
 	# @docker network connect traefik twingate-wandering-hawk
 

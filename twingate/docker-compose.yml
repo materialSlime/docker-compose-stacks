@@ -6,7 +6,7 @@ services:
     container_name: twingate-practical-crocodile
     restart: unless-stopped
     dns:
-      - 172.19.0.2
+      - ${BIND_DNS_IP:-172.19.0.2}
     environment:
       TWINGATE_NETWORK: ${CROCODILE_NETWORK:?Set CROCODILE_NETWORK in .env}
       TWINGATE_ACCESS_TOKEN: ${CROCODILE_ACCESS_TOKEN:?Set CROCODILE_ACCESS_TOKEN in .env}
@@ -19,7 +19,7 @@ services:
       direct-ip-macvlan:
         ipv4_address: ${CROCODILE_MACVLAN_IP:?Set CROCODILE_MACVLAN_IP in .env}
       bind_default:
-        ipv4_address: 172.19.0.3
+        ipv4_address: ${TWINGATE_BIND_IP:-172.19.0.3}
 
 networks:
   outbound:
