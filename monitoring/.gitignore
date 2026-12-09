@@ -6,3 +6,6 @@ textfile/vigi-targets.json
 /scripts/
 /systemd-user/
 /textfile/
+
+/direct-cameras.json
+/service-probes.json
