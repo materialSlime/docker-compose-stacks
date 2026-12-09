@@ -4,15 +4,9 @@ services:
     container_name: prometheus
     restart: unless-stopped
     volumes:
-      - ${PROMETHEUS_CONFIG_DIR:-/mnt/vault/services/prometheus/config}/prometheus.yml:/etc/prometheus/prometheus.yml:ro,z
-      - ${PROMETHEUS_CONFIG_DIR:-/mnt/vault/services/prometheus/config}/network.rules.yml:/etc/prometheus/network.rules.yml:ro,z
-      - ${NODE_EXPORTER_TEXTFILE_DIR:-/mnt/vault/services/node-exporter/textfile}:/etc/prometheus/discovery:ro,z
-      - type: bind
-        source: ${PROMETHEUS_DATA_DIR:-/mnt/vault/services/prometheus}
-        target: /prometheus
-        bind:
-          create_host_path: false
-          selinux: z
+      - ${PROMETHEUS_CONFIG_DIR:-/mnt/vault/services/prometheus/config}:/etc/prometheus/:ro,z
+      - ${NODE_EXPORTER_TEXTFILE_DIR:-/mnt/vault/services/node-exporter/textfile}:/etc/prometheus-discovery:ro,z
+      - ${PROMETHEUS_DATA_DIR:-/mnt/vault/services/prometheus/}:/prometheus:z
     command:
       - "--config.file=/etc/prometheus/prometheus.yml"
       - "--storage.tsdb.path=/prometheus"
@@ -41,7 +35,7 @@ services:
     restart: unless-stopped
     cap_add: [NET_RAW]
     volumes:
-      - ./blackbox.yml:/etc/blackbox_exporter/config.yml:ro,z
+      - ${BBOX_EX_CONFIG:-/mnt/vault/services/blackbox}/blackbox.yml:/etc/blackbox_exporter/config.yml:ro,z
     command: [--config.file=/etc/blackbox_exporter/config.yml]
     networks:
       - traefik
